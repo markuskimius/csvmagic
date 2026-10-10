@@ -1,0 +1,5 @@
+ID|FIRST_NAME|TEXT|LAST_NAME
+5|Bob|"multi
+line"|Ray
+7|Tom||""
+8|Kim|x|ends with "quote"

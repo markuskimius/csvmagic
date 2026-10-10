@@ -2,6 +2,8 @@
 
 BASEDIR=$(dirname "$0")
 REFDIR=ref
+PASSCOUNT=0
+FAILCOUNT=0
 
 
 function result() {
@@ -33,14 +35,16 @@ function test-script() {
     if ! [[ -e "$reference" ]]; then
         echo "$reference does not exist, generating..."
         mkdir -p $(dirname "$reference")
-        "$@" > "$reference"
+        "$@" >& "$reference"
     fi
 
     printf "%-*s => %-*s .. " $cw "$*" $rw "$reference"
     if diff "$reference" <("$@" 2>&1) >&/dev/null; then
         result green "PASS"
+        PASSCOUNT=$((PASSCOUNT+1))
     else
         result red "FAIL"
+        FAILCOUNT=$((FAILCOUNT+1))
         exitcode=1
     fi
 
@@ -288,6 +292,182 @@ function test-csvgrep() {
 }
 
 
+function test-csvcsv() {
+    local file
+    local ext
+    local -A outdelims=(
+        [csv]=","
+        [psv]="p"
+        [tsv]="t"
+        [rsv]="^"
+    )
+
+    for file in empty typical complex quotes; do
+        for ext in csv psv tsv; do
+            # Raw output is identical to the input
+            test-script ../${file}.${ext} csvcsv -r ${file}.${ext}
+            test-script ../${file}.${ext} csvcsv --raw ${file}.${ext}
+
+            # Quoting control
+            test-script csvcsv_${file} csvcsv -o, ${file}.${ext}
+            test-script csvcsv_${file} csvcsv -m -o, ${file}.${ext}
+            test-script csvcsv_${file} csvcsv --minquote --outdelim=, ${file}.${ext}
+            test-script csvcsv_${file}_a csvcsv -a -o, ${file}.${ext}
+            test-script csvcsv_${file}_a csvcsv --autoquote --outdelim=, ${file}.${ext}
+            test-script csvcsv_${file}_q csvcsv -q -o, ${file}.${ext}
+            test-script csvcsv_${file}_q csvcsv --quote --outdelim=, ${file}.${ext}
+            test-script csvcsv_${file}_s csvcsv -s -o, ${file}.${ext}
+            test-script csvcsv_${file}_s csvcsv --strip --outdelim=, ${file}.${ext}
+        done
+
+        # Manual delimiter
+        test-script ../${file}.rsv csvcsv -r -d^ ${file}.rsv
+        test-script ../${file}.rsv csvcsv --raw --delim=^ ${file}.rsv
+        test-script csvcsv_${file} csvcsv -d^ -o, ${file}.rsv
+        test-script csvcsv_${file}_q csvcsv -q -d^ -o, ${file}.rsv
+        CSV_DELIMS=^ test-script ../${file}.rsv csvcsv -r ${file}.rsv
+        CSV_DELIMS=^ test-script csvcsv_${file} csvcsv -o, ${file}.rsv
+
+        # Delimiter conversion
+        for ext in "${!outdelims[@]}"; do
+            test-script ../${file}.${ext} csvcsv -r -o"${outdelims[$ext]}" ${file}.csv
+            test-script ../${file}.${ext} csvcsv --raw --outdelim="${outdelims[$ext]}" ${file}.tsv
+        done
+    done
+}
+
+
+function test-csvjson() {
+    local file
+    local ext
+
+    for file in empty typical complex quotes; do
+        local suffix
+
+        # Delimiters
+        test-script csvjson_${file} csvjson ${file}.csv
+        test-script csvjson_${file} csvjson ${file}.psv
+        test-script csvjson_${file} csvjson ${file}.tsv
+        test-script csvjson_${file} csvjson -d^ ${file}.rsv
+        test-script csvjson_${file} csvjson --delim=^ ${file}.rsv
+        CSV_DELIMS=^ test-script csvjson_${file} csvjson ${file}.rsv
+
+        # Short options
+        test-script csvjson_${file}_n csvjson -n ${file}.csv
+        test-script csvjson_${file} csvjson -s ${file}.csv
+        test-script csvjson_${file}_S csvjson -S ${file}.csv
+        test-script csvjson_${file}_Ss csvjson -Ss ${file}.csv
+        test-script csvjson_${file}_nS csvjson -nS ${file}.csv
+
+        # Long options
+        test-script csvjson_${file}_n csvjson --no-header ${file}.csv
+        test-script csvjson_${file} csvjson --strip-quotes ${file}.csv
+        test-script csvjson_${file}_S csvjson --all-string ${file}.csv
+        test-script csvjson_${file}_Ss csvjson --all-string --strip-quotes ${file}.csv
+        test-script csvjson_${file}_nS csvjson --no-header --all-string ${file}.csv
+
+        # Multitable
+        if [[ "$file" == "complex" ]]; then
+            suffix="_m"
+        fi
+
+        test-script csvjson_${file}${suffix-} csvjson -m ${file}.csv
+        test-script csvjson_${file}${suffix-_}n csvjson -nm ${file}.csv
+        test-script csvjson_${file}${suffix-} csvjson --multitable ${file}.csv
+        test-script csvjson_${file}${suffix-_}n csvjson --no-header --multitable ${file}.csv
+    done
+
+    # Multiple files
+    test-script csvjson_typical_quotes csvjson typical.csv quotes.tsv
+}
+
+
+function test-csvsql() {
+    local ext
+    local join="select a.TICKER, b.ISIN from a, b where a.SEDOL=b.SEDOL and a.TICKER<>'IBM' order by a.TICKER desc"
+
+    for ext in csv psv tsv; do
+        # Select
+        test-script csvsql_stocks csvsql -c "select * from stocks" stocks.${ext}
+        test-script csvsql_stocks csvsql --command="select * from stocks" stocks.${ext}
+        test-script csvsql_stocks_where csvsql -c "select TICKER, ISIN from stocks where TICKER='IBM'" stocks.${ext}
+        test-script csvsql_stocks_none csvsql -c "select * from stocks where TICKER='notinanyfile'" stocks.${ext}
+        test-script csvsql_typical csvsql -c "select ID, NOTES from typical where LAST_NAME='Doe'" typical.${ext}
+        test-script csvsql_quotes csvsql -c "select * from quotes" quotes.${ext}
+        test-script csvsql_quotes_where csvsql -c "select ID, LAST_NAME from quotes where TEXT like '%\"hi\"'" quotes.${ext}
+
+        # Table names
+        test-script csvsql_stocks_count csvsql -a s -c "select count(*) as N from s" stocks.${ext}
+        test-script csvsql_stocks_count csvsql --as=s --command="select count(*) as N from s" stocks.${ext}
+        test-script csvsql_stocks_join csvsql stocks.csv -a a stocks.${ext} -a b -c "$join"
+
+        # Multiple commands
+        test-script csvsql_stocks_multi csvsql -c "select TICKER from stocks order by TICKER desc" -c "select count(*) as N from stocks" stocks.${ext}
+
+        # Errors
+        test-script csvsql_stocks_nosuch csvsql -c "select * from nosuch" stocks.${ext}
+    done
+
+    # Manual delimiter
+    test-script csvsql_quotes csvsql -d^ -c "select * from quotes" quotes.rsv
+    test-script csvsql_quotes csvsql --delim=^ -c "select * from quotes" quotes.rsv
+    test-script csvsql_typical csvsql -d^ -c "select ID, NOTES from typical where LAST_NAME='Doe'" typical.rsv
+    CSV_DELIMS=^ test-script csvsql_quotes csvsql -c "select * from quotes" quotes.rsv
+}
+
+
+function test-quotes() {
+    local ext
+
+    # Unquoted fields may contain quotes (e.g., unquoted JSON in a tsv file)
+    for ext in csv psv tsv; do
+        # csvread
+        test-script csvread_quotes csvread quotes.${ext}
+        test-script csvread_quotes_n csvread -n quotes.${ext}
+        test-script csvread_quotes_s csvread -s quotes.${ext}
+        test-script csvread_quotes_ns csvread -ns quotes.${ext}
+        test-script csvread_quotes csvread -m quotes.${ext}
+        test-script csvread_quotes_f csvread -f quotes.${ext}
+        test-script csvread_quotes_g csvread -g quotes.${ext}
+
+        # csvalign
+        test-script csvalign_quotes csvalign quotes.${ext}
+        test-script csvalign_quotes_n csvalign -n quotes.${ext}
+        test-script csvalign_quotes_w7 csvalign -w7,13,31 quotes.${ext}
+
+        # csvcut - the columns after the one with quotes must survive
+        test-script csvcut_quotes_last_${ext} csvcut -f4 quotes.${ext}
+        test-script csvcut_quotes_last_${ext} csvcut -f-1 quotes.${ext}
+        test-script csvcut_quotes_last_${ext} csvcut -fLAST_NAME quotes.${ext}
+        test-script csvcut_quotes_last_${ext} csvcut -v -f1-3 quotes.${ext}
+        test-script csvcut_quotes_text_${ext} csvcut -fTEXT quotes.${ext}
+        test-script csvcut_quotes_swap_${ext} csvcut -fLAST_NAME,TEXT,- quotes.${ext}
+        test-script ../quotes.${ext} csvcut -f- quotes.${ext}
+
+        # csvgrep
+        test-script ../quotes.${ext} csvgrep . quotes.${ext}
+        test-script csvgrep_quotes_last_${ext} csvgrep -fLAST_NAME '^(Doe|Lee|)$' quotes.${ext}
+        test-script csvgrep_quotes_last_k_${ext} csvgrep -k -fLAST_NAME '^(Doe|"Lee"|"")$' quotes.${ext}
+        test-script csvgrep_quotes_text_${ext} csvgrep -fTEXT '"hi"$' quotes.${ext}
+        test-script csvgrep_quotes_text_v_${ext} csvgrep -v -fTEXT '"' quotes.${ext}
+        test-script csvgrep_quotes_end_${ext} csvgrep -f-1 '"quote"$' quotes.${ext}
+        test-script csvgrep_quotes_json_${ext} csvgrep '^{ "hello" : "world" }$' quotes.${ext}
+    done
+
+    # Manual delimiter
+    test-script csvread_quotes csvread -d^ quotes.rsv
+    test-script csvread_quotes_s csvread -s --delim=^ quotes.rsv
+    test-script csvalign_quotes csvalign -d^ quotes.rsv
+    test-script ../quotes.rsv csvcut -d^ -f- quotes.rsv
+    test-script ../quotes.rsv csvgrep -d^ . quotes.rsv
+    CSV_DELIMS=^ test-script csvread_quotes csvread quotes.rsv
+
+    # Regex delimiter
+    test-script csvread_quotes csvread -d'[|]' quotes.psv
+    test-script csvalign_quotes csvalign -d'[|]' quotes.psv
+}
+
+
 function main() {
     cd "$BASEDIR"
 
@@ -296,6 +476,15 @@ function main() {
     test-csvcut "_inv" "-v"
     test-csvread
     test-csvgrep
+    test-csvcsv
+    test-csvjson
+    test-csvsql
+    test-quotes
+
+    echo
+    echo "${PASSCOUNT} passed, ${FAILCOUNT} failed"
+
+    [[ $FAILCOUNT -eq 0 ]]
 }
 
 

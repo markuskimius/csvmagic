@@ -58,6 +58,16 @@ $ csvcsv -a users.csv
 1002,"Smith, Jane","jsmith@email.com","222-222-2222"
 ```
 
+To change the delimiter without changing how the values are quoted, use the raw
+option `-r` along with the output delimiter option `-o`:
+
+```sh
+$ csvcsv -r -ot users.csv
+ID	NAME	EMAIL	TEL
+1001	"Doe, John"	"jdoe@email.com"	"111-111-1111"
+1002	"Smith, Jane"	"jsmith@email.com"	"222-222-2222"
+```
+
 See the man page for more options and information.
 
 

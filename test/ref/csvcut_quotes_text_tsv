@@ -1,0 +1,10 @@
+TEXT
+{ "hello" : "world" }
+5' 10" tall
+says "hi"
+"quoted, with ""escaped"" quotes"
+"multi
+line"
+a""b
+
+x

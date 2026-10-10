@@ -1,0 +1,10 @@
+LAST_NAME	TEXT	ID	FIRST_NAME
+Doe	{ "hello" : "world" }	1	John
+Smith	5' 10" tall	2	Jane
+Beam	says "hi"	3	Jim
+"Lee"	"quoted, with ""escaped"" quotes"	4	"Ann"
+Ray	"multi
+line"	5	Bob
+Poe	a""b	6	Sue
+""		7	Tom
+ends with "quote"	x	8	Kim

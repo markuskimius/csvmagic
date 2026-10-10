@@ -5,9 +5,9 @@ https://github.com/markuskimius/csvmagic
 
 from csvmagic.libcsv import Cell
 
-__copyright__ = "Copyright 2018-2025 Mark Kim"
+__copyright__ = "Copyright 2018-2026 Mark Kim"
 __license__ = "Apache 2.0"
-__version__ = '2.4.0'
+__version__ = '2.5.0'
 __author__ = "Mark Kim"
 
 

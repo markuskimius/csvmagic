@@ -1,0 +1,4 @@
+ID|FIRST_NAME|TEXT|LAST_NAME
+1|John|{ "hello" : "world" }|Doe
+4|"Ann"|"quoted, with ""escaped"" quotes"|"Lee"
+7|Tom||""

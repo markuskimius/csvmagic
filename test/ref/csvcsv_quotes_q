@@ -1,0 +1,10 @@
+"ID","FIRST_NAME","TEXT","LAST_NAME"
+"1","John","{ ""hello"" : ""world"" }","Doe"
+"2","Jane","5' 10"" tall","Smith"
+"3","Jim","says ""hi""","Beam"
+"4","Ann","quoted, with ""escaped"" quotes","Lee"
+"5","Bob","multi
+line","Ray"
+"6","Sue","a""""b","Poe"
+"7","Tom","",""
+"8","Kim","x","ends with ""quote"""

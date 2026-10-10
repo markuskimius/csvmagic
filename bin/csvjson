@@ -38,9 +38,9 @@ import importlib_resources
 from csvmagic import libcsv
 from itertools import zip_longest
 
-__copyright__ = 'Copyright 2019-2025 Mark Kim'
+__copyright__ = 'Copyright 2019-2026 Mark Kim'
 __license__ = 'Apache 2.0'
-__version__ = '2.4.0'
+__version__ = '2.5.0'
 __author__ = 'Mark Kim'
 
 
@@ -235,6 +235,7 @@ def smart_open(filename, mode='r'):
 def csvread(file):
     reader = libcsv.Reader(file, delim=opts.delim, has_header=opts.has_header, is_multitable=opts.multitable)
     translator = opts.translator.Translator()
+    record_count = 0
 
     # Start data
     sys.stdout.write('[')
@@ -291,12 +292,13 @@ def csvread(file):
 
             record[colname] = val
 
-        if is_firstrow:
+        if record_count == 0:
             sys.stdout.write('\n')
         else:
             sys.stdout.write(',\n')
 
         sys.stdout.write(' ' + json.dumps(record))
+        record_count += 1
 
     # End data
     print('\n]')

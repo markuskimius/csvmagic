@@ -1,0 +1,10 @@
+[
+ {"ID": 1, "FIRST_NAME": "John", "TEXT": "{ \"hello\" : \"world\" }", "LAST_NAME": "Doe"},
+ {"ID": 2, "FIRST_NAME": "Jane", "TEXT": "5' 10\" tall", "LAST_NAME": "Smith"},
+ {"ID": 3, "FIRST_NAME": "Jim", "TEXT": "says \"hi\"", "LAST_NAME": "Beam"},
+ {"ID": 4, "FIRST_NAME": "Ann", "TEXT": "quoted, with \"escaped\" quotes", "LAST_NAME": "Lee"},
+ {"ID": 5, "FIRST_NAME": "Bob", "TEXT": "multi\nline", "LAST_NAME": "Ray"},
+ {"ID": 6, "FIRST_NAME": "Sue", "TEXT": "a\"\"b", "LAST_NAME": "Poe"},
+ {"ID": 7, "FIRST_NAME": "Tom", "TEXT": null, "LAST_NAME": ""},
+ {"ID": 8, "FIRST_NAME": "Kim", "TEXT": "x", "LAST_NAME": "ends with \"quote\""}
+]

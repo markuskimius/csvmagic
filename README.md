@@ -34,6 +34,35 @@ git clone https://github.com/markuskimius/csvmagic.git
 ```
 
 
+## CSV Format
+
+All utilities share the same parser:
+
+- The delimiter is guessed from the comma, tab, pipe, and SOH (ASCII 1)
+  characters, or it may be specified explicitly.
+- A field that begins with a double quote is a quoted field.  It may contain
+  the delimiter and newlines, and a double quote inside it is written as two
+  double quotes (`""`).
+- Any other field is taken literally up to the next delimiter, including any
+  double quotes it contains.  This allows values such as unquoted JSON to
+  appear in a field:
+
+```
+firstname	text	lastname
+hello	{ "hello" : "world" }	world!
+```
+
+
+## Testing
+
+```
+PATH="$PWD/bin:$PATH" test/test.sh
+```
+
+The test script requires bash 4 or later.  It exits with a non-zero status if
+any test fails.
+
+
 ## License
 
 [Apache 2.0]

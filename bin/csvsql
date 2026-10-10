@@ -38,9 +38,9 @@ import readline
 import subprocess
 from csvmagic import libcsv
 
-__copyright__ = 'Copyright 2020-2025 Mark Kim'
+__copyright__ = 'Copyright 2020-2026 Mark Kim'
 __license__ = 'Apache 2.0'
-__version__ = '2.4.0'
+__version__ = '2.5.0'
 __author__ = 'Mark Kim'
 
 
@@ -158,7 +158,7 @@ def main():
 
     # Load all tables
     for i, f in enumerate(opts.files):
-        db.load(f, opts.tables[i])
+        db.load(f, opts.tables[i], opts.delim)
 
     # Execute SQL commands
     for c in opts.commands:

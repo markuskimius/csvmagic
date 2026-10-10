@@ -7,9 +7,9 @@ import os
 import re
 import sys
 
-__copyright__ = 'Copyright 2019-2025 Mark Kim'
+__copyright__ = 'Copyright 2019-2026 Mark Kim'
 __license__ = 'Apache 2.0'
-__version__ = '2.4.0'
+__version__ = '2.5.0'
 __author__ = 'Mark Kim'
 
 
@@ -140,7 +140,9 @@ class Reader(object):
 
     def __setdelim(self, delim, is_regex=False):
         delim_re = delim if is_regex else re.escape(delim)
-        unquoted_field_r = r'(?:(?!(?:%s)|").)*' % delim_re
+        # A field is quoted only if it begins with a quote; any other field may
+        # contain literal quotes (e.g., unquoted JSON in a tsv file)
+        unquoted_field_r = r'(?!")(?:(?!(?:%s)).)*' % delim_re
         quoted_field_r = r'"(?:[^"]|"")*"'
         field_r = r'(?:%s)|(?:%s)' % (unquoted_field_r, quoted_field_r)
         row_r = r'(?:%s)(?:(?:%s)(?:%s))*' % (field_r, delim_re, field_r)

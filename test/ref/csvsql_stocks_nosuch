@@ -1,0 +1,1 @@
+select * from nosuch () -- no such table: nosuch
