@@ -39,7 +39,6 @@ class Reader(object):
 
         if self.__init_delim is None:
             self.__delim = None
-            self.__row_re = None
             self.__field_re = None
             self.__delim_re = None
         else:
@@ -85,10 +84,10 @@ class Reader(object):
 
             gotline = True
 
-            if self.__is_validrow(buf): break
+            values, complete = self.__split(buf)
+            if complete: break
 
         if gotline:
-            values = self.__split(buf) if len(buf) else []
             header = self.__firstrow
 
             # empty line starts a new table on next reading
@@ -145,39 +144,27 @@ class Reader(object):
         unquoted_field_r = r'(?!")(?:(?!(?:%s)).)*' % delim_re
         quoted_field_r = r'"(?:[^"]|"")*"'
         field_r = r'(?:%s)|(?:%s)' % (unquoted_field_r, quoted_field_r)
-        row_r = r'(?:%s)(?:(?:%s)(?:%s))*' % (field_r, delim_re, field_r)
-        row_re = re.compile(r'^(%s)$' % row_r)
-        field_re = re.compile(r'^(%s)$' % field_r)
 
         self.__delim = delim
-        self.__row_re = row_re
-        self.__field_re = field_re
+        self.__field_re = re.compile(field_r)
         self.__delim_re = re.compile(delim_re)
 
-    def __is_validrow(self, buf):
-        return self.__row_re.match(buf)
-
     def __split(self, buf):
-        rawfields = self.__delim_re.split(buf)
+        if not buf: return [], True
+
         fields = []
-        last = ''
+        start = 0
 
-        for f in rawfields:
-            if len(last):
-                last += self.__delim + f
+        # A delimiter inside a quoted field is part of the original text.
+        # Split only after a complete field, without rebuilding it from the regex.
+        for match in self.__delim_re.finditer(buf):
+            if self.__field_re.fullmatch(buf, start, match.start()):
+                fields.append(buf[start:match.start()])
+                start = match.end()
 
-                if self.__field_re.match(last):
-                    fields.append(last)
-                    last = ''
-            elif self.__field_re.match(f):
-                fields.append(f)
-            else:
-                last = f
-
-        if len(last):
-            fields.append(last)
-
-        return fields
+        # An unfinished quoted field continues on the next physical line.
+        fields.append(buf[start:])
+        return fields, self.__field_re.fullmatch(buf, start) is not None
 
 
 ##############################################################################
