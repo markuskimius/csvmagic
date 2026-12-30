@@ -24,6 +24,8 @@ or later and exits with a non-zero status if any test fails.
   with embedded delimiters, newlines, and quotes.  `complex.*` holds two tables.
 - `quotes.*` - fields that contain double quotes without being quoted, mixed
   with quoted fields.
+- `regex.csv` - comma and semicolon separators with optional spaces, including
+  the same characters inside quoted and multiline fields.
 - `users.*`, `stocks.*`, `multiline.*`, `multitable.*` - examples used in the
   documentation.
 - `fixmessages.*`, `diff-*` - FIX messages and row-to-row differences.

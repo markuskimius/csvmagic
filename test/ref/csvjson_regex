@@ -1,0 +1,4 @@
+[
+ {"id": 1, "notes": "red, blue;\ngreen", "status": "ok"},
+ {"id": 2, "notes": "x;  y", "status": "done"}
+]

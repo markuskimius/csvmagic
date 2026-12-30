@@ -465,6 +465,9 @@ function test-quotes() {
     # Regex delimiter
     test-script csvread_quotes csvread -d'[|]' quotes.psv
     test-script csvalign_quotes csvalign -d'[|]' quotes.psv
+    test-script csvjson_typical csvjson -d'[,;]' typical.csv
+    test-script csvcsv_quotes csvcsv -d'(,)' -o, quotes.csv
+    test-script csvjson_regex csvjson -d'[,;] *' regex.csv
 }
 
 
