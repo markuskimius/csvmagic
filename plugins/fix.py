@@ -7,7 +7,7 @@ from csvmagic.libcsv import Cell
 
 __copyright__ = "Copyright 2018-2026 Mark Kim"
 __license__ = "Apache 2.0"
-__version__ = '2.5.0'
+__version__ = '2.5.1'
 __author__ = "Mark Kim"
 
 

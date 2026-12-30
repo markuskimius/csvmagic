@@ -63,6 +63,13 @@ The test script requires bash 4 or later.  It exits with a non-zero status if
 any test fails.
 
 
+## Contributors
+
+Thank you to everyone who has contributed to this project!
+
+* **Fei Liu** ([@iboy-lf](https://github.com/iboy-lf)) — Regex delimiter support.
+
+
 ## License
 
 [Apache 2.0]
