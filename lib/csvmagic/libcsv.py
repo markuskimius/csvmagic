@@ -121,6 +121,13 @@ class Reader(object):
 
     def __guessdelim(self, buf):
         delims = DELIMS.encode().decode('unicode_escape')
+        if '"' in buf and delims:
+            # Count only separators outside quoted fields.  The delimiter is
+            # not known yet, so any candidate may mark a field boundary.
+            boundary = '[%s]' % re.escape(delims)
+            quoted = r'(?:^|(?<=%s))"(?:[^"]|"")*"(?=%s|$)' % (boundary, boundary)
+            buf = re.sub(quoted, '', buf)
+
         best_delim = None
         best_count = 0
         

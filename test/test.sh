@@ -419,6 +419,10 @@ function test-csvsql() {
 function test-quotes() {
     local ext
 
+    # Delimiters inside a quoted field must not decide the input format.
+    test-script csvcsv_detect csvcsv -o, detect.psv
+    test-script csvcsv_detect csvcsv -o, detect.tsv
+
     # Unquoted fields may contain quotes (e.g., unquoted JSON in a tsv file)
     for ext in csv psv tsv; do
         # csvread
